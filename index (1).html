@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cube Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2457e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cube Trainer">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f3f4f8;--sf:#fff;--ink:#161a2b;--mu:#5b6178;--ln:#dde0ea;--ac:#2457e6;--acink:#fff;--red:#d92d20;--grn:#12a150;--yel:#e8a900;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141f;--sf:#1b1e2e;--ink:#eceef7;--mu:#9aa0b8;--ln:#2c3047;--ac:#7a9bff;--acink:#0f1220;--red:#ff6b5e;--grn:#38d27a;--yel:#f5c542;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141f;--sf:#1b1e2e;--ink:#eceef7;--mu:#9aa0b8;--ln:#2c3047;--ac:#7a9bff;--acink:#0f1220;--red:#ff6b5e;--grn:#38d27a;--yel:#f5c542;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Outfit","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.app{max-width:560px;margin:0 auto;padding:14px 16px 90px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo{display:grid;grid-template-columns:repeat(3,9px);gap:2px}
+.logo i{width:9px;height:9px;border-radius:2px;display:block}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.2px}
+.seg{display:flex;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-left:auto}
+.seg button{border:0;background:none;color:var(--mu);font:inherit;font-size:14px;font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--ac);color:var(--acink)}
+button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px}
+.scr{font:600 18px/1.55 ui-monospace,Menlo,Consolas,monospace;text-align:center;word-spacing:.35em;min-height:56px}
+.pad{user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center;padding:38px 8px;cursor:pointer;border-radius:18px}
+.time{font-size:76px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-2px;line-height:1}
+.hint{color:var(--mu);font-size:14px;margin-top:10px}
+.pad.hold .time{color:var(--red)}.pad.ready .time{color:var(--grn)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:8px 13px;border-radius:10px;cursor:pointer}
+.btn.pri{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stats span{font-size:12.5px;color:var(--mu)}
+.list{max-height:220px;overflow:auto;margin:10px 0 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.list li{display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--ln);font-size:15px}
+.list li span:first-child{color:var(--mu)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav div{display:flex;max-width:560px;width:100%;gap:6px}
+nav button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-size:14px;font-weight:600;padding:10px 4px;border-radius:10px;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--ac)}
+.view{display:none}.view.on{display:block}
+h2{font-size:18px;margin:2px 0 4px}
+p{margin:4px 0 8px}.mu{color:var(--mu)}
+.bar{height:8px;background:var(--ln);border-radius:6px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+details{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-bottom:10px;padding:0 14px}
+summary{cursor:pointer;padding:13px 0;font-weight:600;display:flex;gap:10px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .tick{margin-left:auto;font-size:13px;color:var(--mu);font-weight:500}
+details[open] summary{border-bottom:1px solid var(--ln)}
+.body{padding:10px 0 14px}
+.alg{font:600 15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:10px;padding:8px 10px;margin:4px 0 10px;word-spacing:.3em}
+.alg small{display:block;font:500 13px/1.4 "Outfit",system-ui,sans-serif;color:var(--mu);word-spacing:0;margin-bottom:2px}
+.flash{text-align:center;padding:28px 12px}
+.flash .nm{font-size:30px;font-weight:700}.flash .ds{color:var(--mu);margin:6px 0 14px}
+.flash .ans{font:700 21px/1.6 ui-monospace,Menlo,Consolas,monospace;word-spacing:.35em;min-height:34px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--ln);background:var(--sf);color:var(--mu);font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.set{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--ln)}h2+.set{border-top:0}.set>div:first-child{flex:1}.set small{display:block;color:var(--mu);font-size:13px;line-height:1.3}.set .seg{margin-left:0;flex-shrink:0}
+nav button{font-size:12.5px;padding:10px 2px}.net{display:block;margin:10px auto 0;width:100%;max-width:230px}.list li{cursor:pointer}.det{background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px;font:13px/1.6 ui-monospace,Menlo,monospace;word-spacing:.3em}.det .btn{margin-top:6px;word-spacing:0}.cp{display:block;margin:0 auto 10px;width:100%;max-width:120px}.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.gal>div{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:center}.gal .cp{max-width:92px;margin-bottom:6px}.gal b{display:block;font-size:14px}.hist{display:flex;align-items:flex-end;gap:2px;height:70px;margin-top:12px}input.tin{width:100%;font:15px ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);margin:6px 0 10px}
+@media (max-width:380px){.time{font-size:62px}.stats b{font-size:16px}.set{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo" aria-hidden="true"><i style="background:#d92d20"></i><i style="background:#fff;border:1px solid #ccc"></i><i style="background:#2457e6"></i><i style="background:#f08a00"></i><i style="background:#12a150"></i><i style="background:#f2c200"></i><i style="background:#2457e6"></i><i style="background:#d92d20"></i><i style="background:#fff;border:1px solid #ccc"></i></div>
+  <h1>Cube Trainer</h1>
+  <div class="seg" id="pz" role="group" aria-label="Puzzle"></div>
+</header>
+
+<section class="view on" id="v-timer">
+  <div class="card"><div class="scr" id="scr"></div>
+    <div id="net"></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="newScr">New scramble</button></div></div>
+  <div class="card pad" id="pad" tabindex="0" role="button" aria-label="Timer. Hold until green, release to start, tap to stop.">
+    <div class="time" id="time">0.00</div>
+    <div class="hint" id="hint">Hold until it turns green, then release</div>
+  </div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" id="plus2">+2</button><button class="btn" id="dnf">DNF</button><button class="btn" id="del">Delete last</button><button class="btn" id="clr" style="margin-left:auto">Clear all</button></div>
+  <div class="card"><div class="stats" id="stats"></div><div id="spark" style="margin-top:10px"></div><div class="hint" id="today" style="text-align:center"></div><div id="det"></div><ul class="list" id="list"></ul></div>
+</section>
+
+<section class="view" id="v-method"></section>
+
+<section class="view" id="v-set"></section>
+
+<section class="view" id="v-stat"></section>
+
+<section class="view" id="v-tool"><div class="card"><h2>Move converter</h2><p class="mu">Type an algorithm, then get its inverse (undo) or its left-right mirror.</p><input class="tin" id="tin" placeholder="R U R' U'" autocapitalize="off" autocomplete="off"><div class="row"><button class="btn pri" id="tinv">Inverse</button><button class="btn" id="tmir">Mirror</button></div><div class="alg" id="tout" style="margin-top:10px">Result appears here</div></div><div class="card"><h2>Notation</h2><p>R, L, U, D, F, B turn that face a quarter turn clockwise as you look straight at it. A ' means counterclockwise and a 2 means a half turn.</p><p>M turns the middle slice like L. Lowercase r, l, u, d, f, b turn two layers together. x, y, z turn the whole cube like R, U, F.</p><p>Pyraminx: U, L, R, B turn a whole corner layer. Lowercase u, l, r, b turn only the tip.</p></div></section>
+
+<section class="view" id="v-alg">
+  <div class="chips" id="sets"></div>
+  <div class="card flash" id="fc"></div>
+  <p class="mu" id="prog" style="text-align:center"></p><div class="row" style="justify-content:center"><button class="btn" id="galb">Show all cases</button></div><div id="gal"></div>
+</section>
+</div>
+
+<nav><div>
+  <button data-v="timer" class="on">Timer</button><button data-v="method">Method</button><button data-v="alg">Algs</button><button data-v="stat">Stats</button><button data-v="tool">Tools</button><button data-v="set">Settings</button>
+</div></nav>
+
+<script>
+const PZ=["3x3","2x2","Pyraminx"];
+let puzzle="3x3",view="timer";
+const S={solves:{"3x3":[],"2x2":[],"Pyraminx":[]},done:{},known:{}};
+try{const r=localStorage.getItem("cubeTrainerV1");if(r)Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem("cubeTrainerV1",JSON.stringify(S))}catch(e){}}
+S.cfg=Object.assign({theme:"auto",insp:false,hold:300,vib:true,hide:false,goal:50,fs:18,snd:false,prev:true},S.cfg||{});const cfg=S.cfg;
+function applyCfg(){const r=document.documentElement;cfg.theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",cfg.theme);document.getElementById("scr").style.fontSize=cfg.fs+"px"}
+const $=id=>document.getElementById(id);
+
+/* ---------- scrambles ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function scramble(p){
+  if(p==="Pyraminx"){
+    const f=["U","L","R","B"],out=[];let last="";
+    const n=9+Math.floor(Math.random()*3);
+    for(let i=0;i<n;i++){let x;do{x=pick(f)}while(x===last);last=x;out.push(x+(Math.random()<.5?"'":""))}
+    ["u","l","r","b"].forEach(t=>{const r=Math.random();if(r<.33)out.push(t);else if(r<.66)out.push(t+"'")});
+    return out.join(" ");
+  }
+  const faces=p==="2x2"?["R","U","F"]:["R","L","U","D","F","B"];
+  const axis={R:0,L:0,U:1,D:1,F:2,B:2};
+  const n=p==="2x2"?10:20,out=[];
+  while(out.length<n){
+    const x=pick(faces),a=out[out.length-1],b=out[out.length-2];
+    if(a&&a.f===x)continue;
+    if(a&&b&&axis[a.f]===axis[x]&&axis[b.f]===axis[x])continue;
+    out.push({f:x,m:pick(["","'","2"])});
+  }
+  return out.map(o=>o.f+o.m).join(" ");
+}
+
+/* ---------- timer ---------- */
+let state="idle",t0=0,raf=0,holdTO=0,curScr="",swallow=false;
+const pad=$("pad");
+function fmt(ms){if(ms===Infinity)return"DNF";const s=ms/1000;if(s>=60){const m=Math.floor(s/60);return m+":"+(s-m*60).toFixed(2).padStart(5,"0")}return s.toFixed(2)}
+const eff=x=>x.dnf?Infinity:x.t+(x.p2?2000:0);
+function ao(arr,n){
+  if(arr.length<n)return null;
+  const v=arr.slice(-n).map(eff);
+  if(v.filter(x=>x===Infinity).length>1)return Infinity;
+  v.sort((a,b)=>a-b);const m=v.slice(1,-1);return m.reduce((a,b)=>a+b,0)/m.length;
+}
+function newScr(){curScr=scramble(puzzle);$("scr").textContent=curScr;drawNet()}
+function setState(s){
+  state=s;pad.className="card pad"+(s==="hold"?" hold":s==="ready"?" ready":"");
+  $("hint").textContent=s==="insp"?"Inspecting. Hold when ready":s==="running"?"Tap anywhere on the box to stop":s==="hold"?"Keep holding…":s==="ready"?"Release to start":"Hold until it turns green, then release";
+}
+let inspOn=false,inspT=0,iraf=0,pen=0,b8=0,b12=0;
+function beep(f,d){try{const C=window.AudioContext||window.webkitAudioContext;window._ac=window._ac||new C();const o=_ac.createOscillator(),g=_ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(_ac.destination);o.start();o.stop(_ac.currentTime+d)}catch(e){}}
+function inspLoop(){if(!inspOn)return;const e=(performance.now()-inspT)/1000;if(cfg.snd){if(e>=8&&!b8){b8=1;beep(660,.15)}if(e>=12&&!b12){b12=1;beep(660,.3)}}$("time").textContent=e<15?String(Math.ceil(15-e)):e<17?"+2":"DNF";iraf=requestAnimationFrame(inspLoop)}
+function tick(){$("time").textContent=cfg.hide?"···":fmt(performance.now()-t0);raf=requestAnimationFrame(tick)}
+function down(){
+  if(state==="running"){
+    cancelAnimationFrame(raf);const t=performance.now()-t0;
+    S.solves[puzzle].push({t:Math.round(t/10)*10,s:curScr,d:Date.now(),p2:pen===1,dnf:pen===2});pen=0;save();
+    $("time").textContent=fmt(t);swallow=true;setState("idle");newScr();renderStats();return;
+  }
+  if(swallow)return;if(state==="idle"&&cfg.insp){inspOn=true;b8=b12=0;inspT=performance.now();inspLoop();swallow=true;setState("insp");return}
+  setState("hold");holdTO=setTimeout(()=>{if(state==="hold"){setState("ready");cfg.snd&&beep(880,.08);try{cfg.vib&&navigator.vibrate&&navigator.vibrate(30)}catch(e){}}},cfg.hold);
+}
+function up(){
+  swallow=false;clearTimeout(holdTO);
+  if(state==="ready"){t0=performance.now();if(inspOn){const e=(t0-inspT)/1000;pen=e>17?2:e>15?1:0;inspOn=false;cancelAnimationFrame(iraf)}setState("running");tick()}
+  else if(state==="hold")setState(inspOn?"insp":"idle");
+}
+pad.addEventListener("pointerdown",e=>{e.preventDefault();down()});
+pad.addEventListener("pointerup",up);
+pad.addEventListener("pointercancel",()=>{clearTimeout(holdTO);if(state!=="running")setState("idle")});
+document.addEventListener("keydown",e=>{if(view==="timer"&&e.code==="Space"&&!e.repeat){e.preventDefault();down()}});
+document.addEventListener("keyup",e=>{if(view==="timer"&&e.code==="Space"){e.preventDefault();up()}});
+$("newScr").onclick=newScr;
+function last(){const a=S.solves[puzzle];return a[a.length-1]}
+$("plus2").onclick=()=>{const l=last();if(l){l.p2=!l.p2;save();renderStats()}};
+$("dnf").onclick=()=>{const l=last();if(l){l.dnf=!l.dnf;save();renderStats()}};
+$("del").onclick=()=>{S.solves[puzzle].pop();save();renderStats();$("time").textContent="0.00"};
+$("clr").onclick=()=>{if($("clr").dataset.c){S.solves[puzzle]=[];save();renderStats();$("clr").textContent="Clear all";delete $("clr").dataset.c;$("time").textContent="0.00"}else{$("clr").dataset.c=1;$("clr").textContent="Tap again to confirm";setTimeout(()=>{$("clr").textContent="Clear all";delete $("clr").dataset.c},3000)}};
+function renderStats(){
+  const a=S.solves[puzzle],v=a.map(eff).filter(x=>x!==Infinity);
+  const best=v.length?Math.min(...v):null,mean=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;
+  const f=x=>x===null?"–":fmt(x);
+  const td=new Date().toDateString(),tc=a.filter(x=>x.d&&new Date(x.d).toDateString()===td).length;
+  $("today").textContent="Today: "+tc+" of "+cfg.goal+" solves"+(tc>=cfg.goal?". Goal reached!":"");
+  const pts=a.slice(-30).map(eff).map(x=>x===Infinity?null:x),ok=pts.filter(x=>x!==null);
+  if(ok.length>1){const mx=Math.max(...ok),mn=Math.min(...ok),W=300,H=60;const xy=pts.map((x,i)=>x===null?"":(i/(pts.length-1)*W).toFixed(1)+","+(H-4-(x-mn)/(mx-mn||1)*(H-8)).toFixed(1)).filter(Boolean).join(" ");$("spark").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" role="img" aria-label="Last 30 solves"><polyline points="${xy}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/></svg>`}else $("spark").innerHTML="";
+  $("stats").innerHTML=`<div><b>${f(best)}</b><span>Best</span></div><div><b>${f(ao(a,5))}</b><span>Ao5</span></div><div><b>${f(ao(a,12))}</b><span>Ao12</span></div><div><b>${f(mean)}</b><span>Mean · ${a.length}</span></div>`;
+  $("list").innerHTML=a.slice().reverse().slice(0,50).map((x,i)=>`<li data-i="${a.length-i-1}"><span>${a.length-i}</span><span>${x.dnf?"DNF":fmt(x.t+(x.p2?2000:0))+(x.p2?"+":"")}</span></li>`).join("")||'<li><span>No solves yet. Hold the box to start.</span></li>';
+}
+
+/* ---------- method data ---------- */
+const M={
+"3x3":[
+{t:"1. White cross",d:"Put the four white edges around the white center so each edge’s side color matches its center. Do this by eye, no algorithm. Tip: build it on the bottom so you can see it.",a:[]},
+{t:"2. White corners",d:"Hold a white corner above its slot (white sticker facing you, on the right) and repeat the trigger until the corner is home. It looks messy mid-way, that is normal.",a:[["Corner insert: repeat 2 or 4 times","R' D' R D"]]},
+{t:"3. Middle layer edges",d:"Flip so white is down. Find an edge on top with no yellow, line its front color with the matching center, then send it left or right.",a:[["Edge goes right","U R U' R' U' F' U F"],["Edge goes left","U' L' U L U F U' F'"]]},
+{t:"4. Yellow cross",d:"Look at the yellow edges on top: a dot, an L or a line. Repeat until you have a cross. For an L, hold it at back-left. For a line, hold it horizontal.",a:[["Run this, repeat for L or dot","F R U R' U' F'"]]},
+{t:"5. Place yellow edges",d:"Turn the top until at least two edges match their side centers. Hold two matched edges at back and right, then run this. Repeat until all four match.",a:[["Swap edges","R U R' U R U2 R' U"]]},
+{t:"6. Place yellow corners",d:"Find a corner that is in its correct spot (even if twisted). Hold it at front-right-top and run this. Repeat until all four corners are in the right place.",a:[["Corner cycle","U R U' L' U R' U' L"]]},
+{t:"7. Twist yellow corners",d:"Hold an unsolved corner at front-right-top and repeat the trigger until yellow faces up. Only turn U between corners, never rotate the cube. The cube will look scrambled until the very last twist.",a:[["Corner twist: repeat 2 or 4 times","R' D' R D"]]},{t:"8. Go faster: CFOP",d:"Learn in this order: F2L (solve corner and edge pairs together), 2-look OLL, 2-look PLL, then full OLL and PLL. Drill them in the Algorithms tab and watch your Ao12 drop.",a:[["Pair insert, right slot","R U R'"],["Pair insert, left slot","L' U' L"]]}],
+"2x2":[
+{t:"1. First layer",d:"Solve one color’s four corners so the side colors match each other. Build it intuitively; there are no edges to worry about.",a:[["Insert a corner: repeat until it drops in","R U R' U'"]]},
+{t:"2. Orient the last layer",d:"Turn the top until all top stickers are one color. Look at the shape: Sune or antisune solves the fish cases, other cases need a different algorithm (see Algorithms tab).",a:[["Sune","R U R' U R U2 R'"],["Antisune","R U2 R' U' R U' R'"]]},
+{t:"3. Permute the last layer",d:"Check the side colors of the top layer. Two matching corners side by side (headlights) use the first algorithm. No headlights, use the diagonal swap.",a:[["Headlights at the back","R U R' U' R' F R2 U' R' U' R U R' F'"],["No headlights (diagonal swap)","F R U' R' U' R U R' F' R U R' U' R' F R F'"]]},
+{t:"4. Align (AUF)",d:"Turn the top layer to line up with the sides. Done."  ,a:[]}],
+"Pyraminx":[
+{t:"1. Tips",d:"The four small tips twist freely with lowercase moves (u, l, r, b). Match each tip to its center color. Many solvers do this last because they can be fixed in a single move.",a:[]},
+{t:"2. Pick a top and build its edges",d:"Choose one center as the top. Solve the three edges around it so each edge matches the center it touches and the side center beside it. Do this by eye.",a:[["Edge insert, one direction","R U R'"],["Edge insert, other direction","L' U' L"]]},
+{t:"3. Finish the layer",d:"Check the centers of the top layer: line them up with their side pieces and make sure all top edges sit correctly. Rotate the top layer (U) to match.",a:[]},
+{t:"4. Last four edges",d:"With the top done, the last four edges are solved by inserting them one at a time with the same inserts, flipping any that are wrong. Faster methods (L4E) are learned later from video tutorials.",a:[["Insert (right)","R U R'"],["Insert (left)","L' U' L"]]}]
+};
+
+function renderMethod(){
+  const steps=M[puzzle],d=S.done[puzzle]||(S.done[puzzle]={});
+  const n=steps.filter((_,i)=>d[i]).length;
+  $("v-method").innerHTML=`<h2>${puzzle} beginner method</h2><p class="mu">Learn one step at a time. Mark each step when you can do it without looking.</p><div class="bar"><i style="width:${n/steps.length*100}%"></i></div>`+
+  steps.map((s,i)=>`<details><summary>${s.t}<span class="tick">${d[i]?"Learned ✓":""}</span></summary><div class="body"><p>${s.d}</p>${s.a.map(x=>`<div class="alg"><small>${x[0]}</small>${x[1]}</div>`).join("")}<button class="btn ${d[i]?"":"pri"}" data-i="${i}">${d[i]?"Mark as not learned":"Mark as learned"}</button></div></details>`).join("");
+  document.querySelectorAll("#v-method button[data-i]").forEach(b=>b.onclick=()=>{const i=b.dataset.i;const o=[...document.querySelectorAll("#v-method details")].map(x=>x.open);d[i]=!d[i];save();renderMethod();document.querySelectorAll("#v-method details").forEach((x,k)=>x.open=o[k])});
+}
+
+/* ---------- algorithm trainer ---------- */
+const A={
+"3x3":{"Triggers":[["Sexy move","The basic trigger","R U R' U'"],["Sledgehammer","Reverse trigger","R' F R F'"]],"F2L":[["Pair insert, right","Corner and edge paired above the right slot","R U R'"],["Pair insert, left","Corner and edge paired above the left slot","L' U' L"]],
+"Beginner":[["Middle edge, right","Edge from the top goes to the right","U R U' R' U' F' U F"],["Middle edge, left","Edge from the top goes to the left","U' L' U L U F U' F'"],["Swap yellow edges","Two matched edges at back and right","R U R' U R U2 R' U"],["Corner cycle","Cycle the yellow corners","U R U' L' U R' U' L"],["Corner twist","Repeat until yellow faces up","R' D' R D"]],
+"OLL":[["Dot (2-look)","Yellow dot only, no edges up","F R U R' U' F' f R U R' U' f'"],["Line","Yellow line on top","F R U R' U' F'"],["L shape","Yellow L on top","F U R U' R' F'"],["Sune","One yellow corner up, fish shape","R U R' U R U2 R'"],["Antisune","Mirror of Sune","R U2 R' U' R U' R'"],["H (cross)","Yellow cross, all four corners twisted","R U R' U R U' R' U R U2 R'"],["Pi (cross)","Yellow cross, corners in a Pi shape","R U2 R2 U' R2 U' R2 U2 R"]],
+"PLL":[["T-perm","Swap two corners and two edges, headlights on the left","R U R' U' R' F R2 U' R' U' R U R' F'"],["Y-perm","Swap diagonal corners and two edges","F R U' R' U' R U R' F' R U R' U' R' F R F'"],["Ua-perm","Cycle three edges counterclockwise","R U' R U R U R U' R' U' R2"],["Ub-perm","Cycle three edges clockwise","R2 U R U R' U' R' U' R' U R'"],["H-perm","Swap opposite edge pairs","M2 U M2 U2 M2 U M2"],["Z-perm","Swap adjacent edge pairs","M' U M2 U M2 U M' U2 M2"],["Aa-perm","Cycle three corners","x R' U R' D2 R U' R' D2 R2"],["Jb-perm","Swap two corners and two edges, headlights on the left","R U R' F' R U R' U' R' F R2 U' R'"],["Ja-perm","Swap two corners and two edges, headlights on the right","x R2 F R F' R U2 r' U r U2 x'"],["Ra-perm","Swap two corners and two edges, no headlights","R U' R' U' R U R D R' U' R D' R' U2 R'"],["Rb-perm","Mirror of Ra-perm","R' U2 R U2 R' F R U R' U' R' F' R2"],["F-perm","Swap two corners and two edges, no headlights","R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R"]]},
+"2x2":{"Triggers":[["Sexy move","The basic trigger","R U R' U'"],["Left-hand trigger","Mirror of the sexy move","L' U' L U"]],
+"OLL":[["Sune","One corner up","R U R' U R U2 R'"],["Antisune","Mirror of Sune","R U2 R' U' R U' R'"],["H","Two pairs of sides facing up","R U R' U R U' R' U R U2 R'"],["Pi","Two diagonal-ish sides up","F R U R' U' R U R' U' F'"],["U","Two sides facing up on one edge","F R U R' U' F'"],["T","Two corners up, side stickers face out","R U R' U' R' F R F'"],["L","Two corners up, L-shape","F R' F' R U R U' R'"]],
+"PBL / PLL":[["Headlights","Two matching corners side by side","R U R' U' R' F R2 U' R' U' R U R' F'"],["Diagonal swap","No matching sides","F R U' R' U' R U R' F' R U R' U' R' F R F'"]]},
+"Pyraminx":{"Basics":[["Edge insert A","Place an edge into the first layer","R U R'"],["Edge insert B","Mirror of insert A","L' U' L"],["Tip twist","Tips are lowercase moves: u, l, r, b","u l' r b'"]]}
+};
+let set="All",cur=null,shown=false;
+function cases(){const s=A[puzzle];let out=[];for(const k in s)if(set==="All"||set===k)s[k].forEach(c=>out.push({k,n:c[0],d:c[1],a:c[2],id:puzzle+"|"+c[0]}));return out}
+function renderAlg(){
+  const sets=["All",...Object.keys(A[puzzle])];if(!sets.includes(set))set="All";
+  $("sets").innerHTML=sets.map(x=>`<button class="chip ${x===set?"on":""}" data-s="${x}">${x}</button>`).join("");
+  $("sets").querySelectorAll("button").forEach(b=>b.onclick=()=>{set=b.dataset.s;cur=null;renderAlg()});
+  const cs=cases();
+  if(!cur||!cs.find(c=>c.id===cur.id)){
+    const w=cs.map(c=>({c,w:S.known[c.id]?1:4}));let tot=w.reduce((a,b)=>a+b.w,0),r=Math.random()*tot;
+    for(const x of w){r-=x.w;if(r<=0){cur=x.c;break}}cur=cur||cs[0];shown=false;
+  }
+  const kn=cs.filter(c=>S.known[c.id]).length;
+  $("fc").innerHTML=`${casePic(cur)}<div class="nm">${cur.n}</div><div class="ds">${cur.d}</div><div class="ans">${shown?cur.a:"?"}</div><div class="row" style="justify-content:center;margin-top:16px">${shown?'<button class="btn" id="again">Not yet</button><button class="btn pri" id="got">Got it</button>':'<button class="btn pri" id="rev">Show algorithm</button>'}</div>`;
+  $("prog").textContent=kn+" of "+cs.length+" known in this set";renderGal();
+  const next=()=>{cur=null;renderAlg()};
+  if(shown){$("again").onclick=()=>{S.known[cur.id]=false;save();next()};$("got").onclick=()=>{S.known[cur.id]=true;save();next()}}
+  else $("rev").onclick=()=>{shown=true;renderAlg();$("fc").querySelector(".nm")}
+}
+
+/* ---------- shell ---------- */
+function renderPz(){
+  $("pz").innerHTML=PZ.map(p=>`<button class="${p===puzzle?"on":""}" data-p="${p}">${p}</button>`).join("");
+  $("pz").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(state==="running")return;puzzle=b.dataset.p;cur=null;renderPz();newScr();renderStats();renderMethod();renderAlg();renderSet();$("time").textContent="0.00"});
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if(state==="running")return;view=b.dataset.v;if(view==="stat")renderStat();
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["timer","method","alg","stat","tool","set"].forEach(v=>$("v-"+v).classList.toggle("on",v===view));
+});
+function renderSet(){
+  const seg=(k,o)=>`<div class="seg" data-k="${k}">${o.map(x=>`<button data-v='${JSON.stringify(x[0])}' class="${cfg[k]===x[0]?"on":""}">${x[1]}</button>`).join("")}</div>`;
+  const row=(t,s,k,o)=>`<div class="set"><div>${t}<small>${s}</small></div>${seg(k,o)}</div>`;
+  const OO=[[true,"On"],[false,"Off"]];
+  $("v-set").innerHTML=`<h2>Settings</h2><div class="card">`+
+  row("Theme","Match your phone or choose a look","theme",[["auto","Auto"],["light","Light"],["dark","Dark"]])+
+  row("Inspection","15 seconds. +2 after 15, DNF after 17","insp",OO)+
+  row("Hold time","How long to hold before ready","hold",[[0,"None"],[300,"0.3s"],[550,"0.55s"]])+
+  row("Hide time","Show dots while solving","hide",OO)+
+  row("Vibration","Buzz when the timer is ready","vib",OO)+row("Sounds","Beep when ready and during inspection","snd",OO)+row("Scramble preview","Draw the scrambled puzzle (3x3 and 2x2)","prev",OO)+
+  row("Scramble size","Text size on the timer tab","fs",[[15,"S"],[18,"M"],[22,"L"]])+
+  row("Daily goal","Solves per day","goal",[[25,"25"],[50,"50"],[100,"100"]])+
+  `</div><div class="card"><h2>Your data</h2><div class="row"><button class="btn" data-a="copy">Copy ${puzzle} solves</button><button class="btn" data-a="rm">Reset method</button><button class="btn" data-a="ra">Reset algorithms</button><button class="btn" data-a="exp">Export backup</button><button class="btn" data-a="imp">Import backup</button><button class="btn" data-a="all">Delete everything</button></div><textarea id="out" rows="4" style="width:100%;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:8px;font:13px ui-monospace,monospace" placeholder="Copied solves appear here"></textarea></div>`;
+}
+$("v-set").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;const g=b.closest(".seg");
+  if(g){cfg[g.dataset.k]=JSON.parse(b.dataset.v);save();applyCfg();renderSet();renderStats();drawNet();return}
+  const a=b.dataset.a;
+  if(a==="exp"){$("out").value=JSON.stringify(S);$("out").select();try{navigator.clipboard.writeText($("out").value)}catch(_){}return}
+  if(a==="imp"){try{const o=JSON.parse($("out").value);if(!o.solves)throw 0;const c=o.cfg;delete o.cfg;Object.assign(S,o);Object.assign(cfg,c||{});S.cfg=cfg;save();applyCfg();renderSet();renderStats();renderMethod();cur=null;renderAlg();renderStat();drawNet();$("out").value="Backup imported."}catch(_){$("out").value="Paste a backup here first, then tap Import."}return}
+  if(a==="copy"){const t=S.solves[puzzle].map((x,i)=>(i+1)+"\t"+fmt(eff(x))+"\t"+x.s).join("\n");$("out").value=t;try{navigator.clipboard.writeText(t)}catch(_){}$("out").select();return}
+  if(!b.dataset.c){b.dataset.c=1;b.dataset.t=b.textContent;b.textContent="Tap again to confirm";setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.c},3000);return}
+  if(a==="rm"||a==="all")S.done={};if(a==="ra"||a==="all")S.known={};if(a==="all")S.solves={"3x3":[],"2x2":[],"Pyraminx":[]};
+  save();renderSet();renderStats();renderMethod();cur=null;renderAlg();renderStat();
+};
+/* scramble preview: stickers carry a position and a facing; a turn rotates every sticker in that layer */
+const FC={"0,1,0":"#f4f4f4","0,-1,0":"#f2c200","0,0,1":"#12a150","0,0,-1":"#2457e6","1,0,0":"#d92d20","-1,0,0":"#f08a00"};
+const AX={R:[0,1],L:[0,-1],U:[1,1],D:[1,-1],F:[2,1],B:[2,-1]};
+function drawNet(){
+  const el=$("net");if(!cfg.prev||puzzle==="Pyraminx"){el.innerHTML="";return}
+  const st=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const p=[x,y,z];for(let a=0;a<3;a++)if(p[a]){const n=[0,0,0];n[a]=p[a];st.push({p:p.slice(),n,c:FC[n]})}}
+  curScr.split(" ").forEach(m=>{const [a,s]=AX[m[0]],q=m[1]==="2"?2:m[1]==="'"?-1:1;
+    for(let k=0;k<Math.abs(q);k++){const th=-s*Math.sign(q)*Math.PI/2,co=Math.round(Math.cos(th)),si=Math.round(Math.sin(th)),b=(a+1)%3,c=(a+2)%3;
+      st.forEach(t=>{if(t.p[a]===s)for(const v of [t.p,t.n]){const vb=v[b],vc=v[c];v[b]=vb*co-vc*si;v[c]=vb*si+vc*co}})}});
+  const two=puzzle==="2x2",u=two?24:16,fw=(two?2:3)*u,gp=4;let s="";
+  st.forEach(t=>{const [nx,ny,nz]=t.n,[x,y,z]=t.p;let f,c,r;
+    if(ny>0){f=[1,0];c=x+1;r=z+1}else if(ny<0){f=[1,2];c=x+1;r=1-z}else if(nz>0){f=[1,1];c=x+1;r=1-y}else if(nz<0){f=[3,1];c=1-x;r=1-y}else if(nx>0){f=[2,1];c=1-z;r=1-y}else{f=[0,1];c=z+1;r=1-y}
+    if(two){if(c===1||r===1)return;c>>=1;r>>=1}
+    s+=`<rect x="${f[0]*(fw+gp)+c*u}" y="${f[1]*(fw+gp)+r*u}" width="${u-2}" height="${u-2}" rx="3" fill="${t.c}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>`});
+  el.innerHTML=`<svg class="net" viewBox="0 0 ${4*fw+3*gp} ${3*fw+2*gp}" role="img" aria-label="Scrambled ${puzzle}">${s}</svg>`;
+}
+$("list").onclick=e=>{const li=e.target.closest("li");if(!li||li.dataset.i===undefined)return;const i=+li.dataset.i,x=S.solves[puzzle][i];if(!x)return;
+  $("det").className="det";$("det").innerHTML="#"+(i+1)+" · "+fmt(eff(x))+(x.p2?" (+2)":"")+"<br>"+(x.s||"No scramble saved")+"<br><button class='btn' id='dd'>Delete this solve</button>";
+  $("dd").onclick=()=>{S.solves[puzzle].splice(i,1);save();$("det").className="";$("det").innerHTML="";renderStats()}};
+function renderStat(){
+  const day=86400000,days=new Set();let tot=0;
+  PZ.forEach(p=>S.solves[p].forEach(x=>{tot++;x.d&&days.add(new Date(x.d).toDateString())}));
+  let st=0,d=new Date();if(!days.has(d.toDateString()))d=new Date(Date.now()-day);while(days.has(d.toDateString())){st++;d=new Date(d.getTime()-day)}
+  let h=`<h2>All-time stats</h2><div class="card"><div class="stats" style="grid-template-columns:1fr 1fr"><div><b>${st}</b><span>Day streak</span></div><div><b>${tot}</b><span>Total solves</span></div></div></div>`;
+  PZ.forEach(p=>{const a=S.solves[p],v=a.map(eff).filter(x=>x!==Infinity);
+    h+=`<div class="card"><h2>${p}</h2>`;
+    if(!v.length){h+=`<p class="mu">No solves yet.</p></div>`;return}
+    const best=n=>{let b=null;for(let i=n;i<=a.length;i++){const w=ao(a.slice(0,i),n);if(w!==null&&w!==Infinity&&(b===null||w<b))b=w}return b};
+    const f=x=>x===null?"–":fmt(x),sum=v.reduce((x,y)=>x+y,0),bk={};
+    v.forEach(x=>{const k=Math.floor(x/1000);bk[k]=(bk[k]||0)+1});
+    const ks=Object.keys(bk).map(Number),lo=Math.min(...ks),hi=Math.max(...ks),mx=Math.max(...Object.values(bk));let bars="";
+    for(let k=lo;k<=hi;k++){const c=bk[k]||0;bars+=`<div title="${k}s: ${c}" style="flex:1;background:var(--ac);height:${Math.max(4,c/mx*100)}%;opacity:${c?1:.2}"></div>`}
+    h+=`<div class="stats"><div><b>${f(Math.min(...v))}</b><span>Best</span></div><div><b>${f(best(5))}</b><span>Best Ao5</span></div><div><b>${f(best(12))}</b><span>Best Ao12</span></div><div><b>${f(sum/v.length)}</b><span>Mean</span></div></div><div class="hist" role="img" aria-label="Solve time distribution">${bars}</div><div class="hint" style="display:flex;justify-content:space-between"><span>${lo}s</span><span>${a.length} solves</span><span>${hi+1}s</span></div></div>`});
+  $("v-stat").innerHTML=h;
+}
+function inv(s){return s.split(" ").filter(Boolean).reverse().map(m=>m.endsWith("2")?m:m.endsWith("'")?m.slice(0,-1):m+"'").join(" ")}
+function mir(s){const sw={R:"L",L:"R",r:"l",l:"r"};return s.split(" ").filter(Boolean).map(m=>{if("Mx".includes(m[0]))return m;const r=m.slice(1);return (sw[m[0]]||m[0])+(r==="2"?"2":r==="'"?"":"'")}).join(" ")}
+$("tinv").onclick=()=>{$("tout").textContent=inv($("tin").value)||"Type moves first"};
+$("tmir").onclick=()=>{$("tout").textContent=mir($("tin").value)||"Type moves first"};
+/* case pictures: undo the algorithm on a solved cube, then look down on the top layer */
+function mkSt(){const s=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const p=[x,y,z];for(let a=0;a<3;a++)if(p[a]){const n=[0,0,0];n[a]=p[a];s.push({p:p.slice(),n,c:FC[n]})}}return s}
+function turn(st,m){
+  const m0=m[0];let a,s,pr;
+  if(m0==="M"){a=0;s=-1;pr=t=>t.p[0]===0}
+  else if(m0==="x"){a=0;s=1;pr=()=>true}
+  else{const up=m0.toUpperCase(),w=m0!==up;[a,s]=AX[up];pr=w?t=>t.p[a]*s>=0:t=>t.p[a]===s}
+  const q=m[1]==="2"?2:m[1]==="'"?-1:1;
+  for(let k=0;k<Math.abs(q);k++){const th=-s*Math.sign(q)*Math.PI/2,co=Math.round(Math.cos(th)),si=Math.round(Math.sin(th)),b=(a+1)%3,c=(a+2)%3;
+    st.forEach(t=>{if(pr(t))for(const v of [t.p,t.n]){const vb=v[b],vc=v[c];v[b]=vb*co-vc*si;v[c]=vb*si+vc*co}})}
+}
+function casePic(c){
+  if(puzzle==="Pyraminx")return"";
+  const mode=c.k==="OLL"?1:(c.k==="PLL"||c.k==="PBL / PLL")?2:0;if(!mode)return"";
+  const al=c.a.split(" ").filter(Boolean);let nx=0;
+  al.forEach(m=>{if(m[0]==="x")nx+=m[1]==="2"?2:m[1]==="'"?3:1});nx%=4;if(nx)al.push(nx===1?"x'":nx===2?"x2":"x");
+  const st=mkSt();inv(al.join(" ")).split(" ").forEach(m=>turn(st,m));
+  const two=puzzle==="2x2",n=two?2:3,u=two?28:20,pd=8,W=n*u+2*pd,WH="#f4f4f4",YE="#f2c200";let s="";
+  st.forEach(t=>{const [x,y,z]=t.p,[nx,ny,nz]=t.n;if(y!==1||(two&&(x===0||z===0)))return;
+    const ci=two?(x+1)/2:x+1,ri=two?(z+1)/2:z+1;let X,Y,w=u-1.5,h=u-1.5;
+    if(ny===1){X=pd+ci*u;Y=pd+ri*u}
+    else if(nz===-1){X=pd+ci*u;Y=0;h=pd-1.5}
+    else if(nz===1){X=pd+ci*u;Y=pd+n*u+1.5;h=pd-1.5}
+    else if(nx===1){X=pd+n*u+1.5;Y=pd+ri*u;w=pd-1.5}
+    else if(nx===-1){X=0;Y=pd+ri*u;w=pd-1.5}
+    else return;
+    const f=mode===1?(t.c===WH?YE:"#9aa0b3"):(t.c===WH?YE:t.c===YE?WH:t.c);
+    s+=`<rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="2" fill="${f}" stroke="rgba(0,0,0,.3)" stroke-width=".7"/>`});
+  return `<svg class="cp" viewBox="0 0 ${W} ${W}" role="img" aria-label="${c.n} case">${s}</svg>`;
+}
+let galOn=false;
+function renderGal(){const g=$("gal");
+  if(!galOn){g.innerHTML="";g.className="";$("galb").textContent="Show all cases";return}
+  $("galb").textContent="Hide case gallery";g.className="gal";
+  g.innerHTML=cases().map(c=>`<div>${casePic(c)}<b>${c.n}</b><span class="mu" style="font-size:12px">${c.d}</span><div class="alg" style="font-size:12px;margin:6px 0 0">${c.a}</div></div>`).join("")}
+$("galb").onclick=()=>{galOn=!galOn;renderGal()};
+renderPz();newScr();renderStats();renderMethod();renderAlg();renderSet();renderStat();applyCfg();
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
